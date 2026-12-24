@@ -6,16 +6,19 @@ pub struct BlockId(pub u32);
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LocalId(pub u32);
 
+#[derive(Debug)]
 pub struct BasicBlock {
     pub instructions: Vec<Instruction>,
     pub terminator: Terminator
 }
 
+#[derive(Debug)]
 pub struct Program {
     pub functions: Vec<Function>,
     pub symbols: Vec<Symbol>
 }
 
+#[derive(Debug)]
 pub struct Function {
     pub name: String,
     pub symbol_id: SymbolId,
@@ -94,6 +97,7 @@ pub enum Instruction {
     }
 }
 
+#[derive(Debug)]
 pub struct LocalDecl {
     pub ty: Type,
     pub symbol_id: Option<SymbolId>

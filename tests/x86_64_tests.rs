@@ -26,7 +26,36 @@ fn generates_integer_constant_return() {
         ".text",
         ".globl answer",
         "answer:",
-        "mov rax, 67",
+        "mov rax, 26",
+        "ret",
+    ]);
+}
+
+#[test]
+fn generates_stack_slots_for_local_values() {
+    let assembly = generate(r#"
+        fn answer() -> int {
+            let first = 2;
+            let second = first;
+            ret second;
+        }
+    "#);
+
+    let lines: Vec<_> = assembly.lines().map(str::trim).collect();
+    assert_eq!(lines, [
+        ".intel_syntax noprefix",
+        ".text",
+        ".globl answer",
+        "answer:",
+        "push rbp",
+        "mov rbp, rsp",
+        "sub rsp, 16",
+        "mov rax, 2",
+        "mov QWORD PTR [rbp - 8], rax",
+        "mov rax, QWORD PTR [rbp - 8]",
+        "mov QWORD PTR [rbp - 16], rax",
+        "mov rax, QWORD PTR [rbp - 16]",
+        "leave",
         "ret",
     ]);
 }
