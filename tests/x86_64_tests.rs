@@ -32,6 +32,23 @@ fn generates_integer_constant_return() {
 }
 
 #[test]
+fn aligns_stack_frame_for_three_locals() {
+    let assembly = generate(r#"
+        fn answer() -> int {
+            let first = 1;
+            let second = 2;
+            let third = 3;
+            ret third;
+        }
+    "#);
+
+    let lines: Vec<_> = assembly.lines().map(str::trim).collect();
+    assert!(lines.contains(&"sub rsp, 32"));
+    assert!(lines.contains(&"mov QWORD PTR [rbp - 24], rax"));
+    assert!(lines.contains(&"mov rax, QWORD PTR [rbp - 24]"));
+}
+
+#[test]
 fn generates_stack_slots_for_local_values() {
     let assembly = generate(r#"
         fn answer() -> int {
